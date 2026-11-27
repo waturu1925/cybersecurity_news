@@ -67,6 +67,15 @@ jobs:
       - id: deployment
         uses: actions/deploy-pages@v4
 
+      # CATHEDRA（ハブ）にも同じ上位3件を送る。失敗しても LINE 通知は止めない
+      - name: Notify CATHEDRA
+        if: github.event.schedule == '0 20 * * *' || inputs.notify
+        continue-on-error: true
+        env:
+          CATHEDRA_SECRET: ${{ secrets.CATHEDRA_SECRET }}
+          SITE_URL: ${{ steps.pages.outputs.base_url }}
+        run: python cathedra.py
+
       - name: Notify LINE
         if: github.event.schedule == '0 20 * * *' || inputs.notify
         env:

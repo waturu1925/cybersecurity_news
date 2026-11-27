@@ -1,4 +1,5 @@
 # 使い方: python build.py（収集→site/ に生成） / python build.py --no-collect（手元のデータで生成のみ）
+import json
 import logging
 import os
 import shutil
@@ -7,6 +8,7 @@ from datetime import datetime, timedelta, timezone
 
 from jinja2 import Environment, FileSystemLoader, select_autoescape
 
+import cathedra
 import collector
 import config
 import db
@@ -55,6 +57,14 @@ def evaluated(channel, days):
 
 def ranked(channel, days):
     return sorted(evaluated(channel, days), key=lambda i: (i["score"], i["published"]), reverse=True)
+
+
+def top_news():
+    """LINE と CATHEDRA に送る重要ニュースの上位。直近1日で足りなければ3日に広げる"""
+    items = ranked("news", 1)
+    if len(items) < config.LINE_TOP_N:
+        items = ranked("news", 3)
+    return items[:config.LINE_TOP_N]
 
 
 def top_items(channel, items):
@@ -150,6 +160,9 @@ def build(do_collect):
                         paragraphs=paragraphs, theme=name, active=name)
 
     site.render("events.html", "events/index.html", ev=event_data, theme="events", active="events")
+
+    summary = cathedra.build_summary(rankings["news"], event_data, common["last_collected"], NOW)
+    (SITE_DIR / cathedra.SUMMARY_FILE).write_text(json.dumps(summary, ensure_ascii=False), encoding="utf-8")
     log.info("サイトを生成しました: %s", SITE_DIR)
 
 

@@ -22,9 +22,7 @@ def _shorten(text, limit):
 
 
 def build_message(site_url):
-    items = build.ranked("news", 1)
-    if len(items) < config.LINE_TOP_N:
-        items = build.ranked("news", 3)
+    items = build.top_news()
     today = datetime.now(JST)
     lines = [
         "【SEC//INTEL】今日の重要ニュース TOP3",
