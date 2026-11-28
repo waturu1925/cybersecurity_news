@@ -3,11 +3,11 @@ name: update
 on:
   schedule:
     - cron: "0 */3 * * *"   # 3時間ごとに収集してサイトを更新
-    - cron: "0 20 * * *"    # 毎朝 5:00（日本時間）に更新＋LINE 通知。GitHub 側の混雑で20分ほど遅れることが多い
+    - cron: "0 20 * * *"    # 毎朝 5:00（日本時間）に更新＋CATHEDRA へ通知（LINE へは CATHEDRA が送る）。GitHub 側の混雑で20分ほど遅れることが多い
   workflow_dispatch:
     inputs:
       notify:
-        description: "LINE にも通知を送る"
+        description: "CATHEDRA にも通知を送る"
         type: boolean
         default: false
 
@@ -67,7 +67,7 @@ jobs:
       - id: deployment
         uses: actions/deploy-pages@v4
 
-      # CATHEDRA（ハブ）にも同じ上位3件を送る。失敗しても LINE 通知は止めない
+      # 重要ニュースの上位3件を CATHEDRA（ハブ）へ送る。LINE へは CATHEDRA がまとめて送る
       - name: Notify CATHEDRA
         if: github.event.schedule == '0 20 * * *' || inputs.notify
         continue-on-error: true
@@ -75,14 +75,6 @@ jobs:
           CATHEDRA_SECRET: ${{ secrets.CATHEDRA_SECRET }}
           SITE_URL: ${{ steps.pages.outputs.base_url }}
         run: python cathedra.py
-
-      - name: Notify LINE
-        if: github.event.schedule == '0 20 * * *' || inputs.notify
-        env:
-          LINE_CHANNEL_ACCESS_TOKEN: ${{ secrets.LINE_CHANNEL_ACCESS_TOKEN }}
-          LINE_USER_ID: ${{ secrets.LINE_USER_ID }}
-          SITE_URL: ${{ steps.pages.outputs.base_url }}
-        run: python notify_line.py
 
       # 公開リポジトリは60日間更新が無いと定期実行が止まるため、毎月1日に空コミットして防ぐ
       - name: Keep schedule alive

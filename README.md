@@ -1,7 +1,7 @@
 # SEC//INTEL
 
 世界のサイバーセキュリティ・技術・ガジェット情報を自動で集めて日本語に翻訳し、ランキング表示する個人用サイトです。
-GitHub Actions が3時間ごとに情報を集めてサイトを作り直し、GitHub Pages で公開します。毎朝 5:00 には重要ニュースのトップ3を LINE に送ります。
+GitHub Actions が3時間ごとに情報を集めてサイトを作り直し、GitHub Pages で公開します。毎朝 5:00 には重要ニュースのトップ3を自作アプリのハブ CATHEDRA に送り、CATHEDRA から LINE に届きます。
 
 ## ページ構成（左上の ≡ メニューから切り替え）
 
@@ -25,19 +25,13 @@ GitHub Actions が3時間ごとに情報を集めてサイトを作り直し、G
 3. 「Actions」タブ →「update」→「Run workflow」で初回の更新を実行（5分ほど）
 4. 完了すると <https://waturu1925.github.io/cybersecurity_news/> でサイトが見られます
 
-### 3. LINE 通知を設定する
+### 3. CATHEDRA への通知を設定する
 
-1. <https://developers.line.biz/console/> に LINE アカウントでログイン
-2. 「プロバイダー」を作成 →「Messaging API」チャネルを作成（LINE 公式アカウントも同時に作られます）
-3. チャネルの「Messaging API設定」タブで
-   - QR コードを読み取り、作った公式アカウントを **友だち追加**
-   - 「チャネルアクセストークン（長期）」を **発行** してコピー
-4. GitHub のリポジトリ「Settings」→「Secrets and variables」→「Actions」→「New repository secret」で登録
-   - `LINE_CHANNEL_ACCESS_TOKEN` … 3 のトークン
-   - `LINE_USER_ID` …（任意）「チャネル基本設定」タブの一番下にある **あなたのユーザーID**（U から始まる文字列）。未登録の場合は公式アカウントの友だち全員への一斉送信になります
-5. 「Actions」→「update」→「Run workflow」で **LINE にも通知を送る** にチェックして実行すると、テスト通知が届きます
+1. CATHEDRA の設定画面で AEGIS の通知の合言葉を発行してコピー
+2. GitHub のリポジトリ「Settings」→「Secrets and variables」→「Actions」→「New repository secret」で `CATHEDRA_SECRET` として登録
+3. 「Actions」→「update」→「Run workflow」で **CATHEDRA にも通知を送る** にチェックして実行すると、CATHEDRA に通知が届きます
 
-LINE の無料プランは月200通まで送れます（この仕組みは1日1通なので十分です）。
+LINE への送信は CATHEDRA が行います（朝のまとめと日中の即時送信）。
 
 ### 4.（任意）connpass の勉強会も表示する
 

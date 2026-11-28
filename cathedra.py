@@ -1,5 +1,5 @@
 # CATHEDRA（自作アプリのハブ）との連携。要約 JSON の中身と、毎朝の重要ニュースの通知を作る
-# 形は hub_app/CATHEDRA 要件定義書.md の 7章。送れなくてもサイトの公開と LINE 通知には影響させない
+# 形は hub_app/CATHEDRA 要件定義書.md の 7章。送れなくてもサイトの公開には影響させない
 import hashlib
 import logging
 import os
