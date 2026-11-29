@@ -13,6 +13,7 @@ import collector
 import config
 import db
 import events
+import praeco
 import scoring
 
 log = logging.getLogger("build")
@@ -163,6 +164,8 @@ def build(do_collect):
 
     summary = cathedra.build_summary(rankings["news"], event_data, common["last_collected"], NOW)
     (SITE_DIR / cathedra.SUMMARY_FILE).write_text(json.dumps(summary, ensure_ascii=False), encoding="utf-8")
+    feed = praeco.build_feed(ranked("news", praeco.WINDOW.days), common["last_collected"], NOW)
+    (SITE_DIR / praeco.FEED_FILE).write_text(json.dumps(feed, ensure_ascii=False), encoding="utf-8")
     log.info("サイトを生成しました: %s", SITE_DIR)
 
 
