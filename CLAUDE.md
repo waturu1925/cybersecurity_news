@@ -8,7 +8,7 @@
 - DB（`data/news.db`）は Actions のキャッシュで実行間を引き継ぐ。記事 ID はキャッシュが消えると振り直しになる
 - チャンネル: `news` / `tech` / `gadget`。情報源・採点ルール・レベル名・期間は `config.py` の `CHANNELS` に集約
 - イベント: `curated_events.py`（手動管理の主要イベント）＋ `events.py`（Doorkeeper 自動取得、`CONNPASS_API_KEY` があれば connpass も）
-- CATHEDRA（自作アプリのハブ）との連携: `cathedra.py`。`build.py` が `site/cathedra-summary.json`（要約）を書き出し、毎朝 5:00 に上位3件（`build.top_news()`）を ingest-notification へ POST する。合言葉は GitHub の secret `CATHEDRA_SECRET`（ハッシュは CATHEDRA 側の hub_app_secrets）。未設定なら送らず内容を表示するだけ
+- CATHEDRA（自作アプリのハブ）との連携: `cathedra.py`。`build.py` が `site/cathedra-summary.json`（要約）を書き出し、毎朝 5:00 に上位3件（`build.top_news()`）を ingest-notification へ POST する。5:00 の実行は GitHub の cron ではなく、CATHEDRA の Supabase の pg_cron（GEMINAE の `20261129180000_hub_aegis_dispatch.sql`）が workflow_dispatch（notify 付き）で起動する（GitHub の cron は実行ごと飛ばされることが多いため）。合言葉は GitHub の secret `CATHEDRA_SECRET`（ハッシュは CATHEDRA 側の hub_app_secrets）。未設定なら送らず内容を表示するだけ
 - テスト: `.venv\Scripts\python.exe -m unittest discover -s tests`
 - LINE 通知: このリポジトリからは送らない。CATHEDRA が受け取った通知を LINE へ送る（2026-11-28 に `notify_line.py` を廃止）
 - 翻訳: Google 翻訳の非公式エンドポイント `clients5.google.com`（`translate.google.com/m` は CAPTCHA でブロックされる）

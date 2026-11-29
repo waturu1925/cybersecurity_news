@@ -1,7 +1,7 @@
 # SEC//INTEL
 
 世界のサイバーセキュリティ・技術・ガジェット情報を自動で集めて日本語に翻訳し、ランキング表示する個人用サイトです。
-GitHub Actions が3時間ごとに情報を集めてサイトを作り直し、GitHub Pages で公開します。毎朝 5:00 には重要ニュースのトップ3を自作アプリのハブ CATHEDRA に送り、CATHEDRA から LINE に届きます。
+GitHub Actions が3時間ごとに情報を集めてサイトを作り直し、GitHub Pages で公開します。毎朝 5:00 には重要ニュースのトップ3を自作アプリのハブ CATHEDRA に送り、CATHEDRA から LINE に届きます（5:00 の実行は、CATHEDRA の Supabase が GitHub の API でこのワークフローを起動します）。
 
 ## ページ構成（左上の ≡ メニューから切り替え）
 

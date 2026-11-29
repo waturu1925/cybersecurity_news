@@ -3,7 +3,8 @@ name: update
 on:
   schedule:
     - cron: "0 */3 * * *"   # 3時間ごとに収集してサイトを更新
-    - cron: "0 20 * * *"    # 毎朝 5:00（日本時間）に更新＋CATHEDRA へ通知（LINE へは CATHEDRA が送る）。GitHub 側の混雑で20分ほど遅れることが多い
+  # 毎朝 5:00（日本時間）は CATHEDRA の pg_cron（hub_dispatch_aegis）が notify 付きで起動する。
+  # GitHub の定期実行は混雑すると実行ごと飛ばされ、5:00 の実行がほぼ動かなかったため
   workflow_dispatch:
     inputs:
       notify:
@@ -69,16 +70,16 @@ jobs:
 
       # 重要ニュースの上位3件を CATHEDRA（ハブ）へ送る。LINE へは CATHEDRA がまとめて送る
       - name: Notify CATHEDRA
-        if: github.event.schedule == '0 20 * * *' || inputs.notify
+        if: inputs.notify
         continue-on-error: true
         env:
           CATHEDRA_SECRET: ${{ secrets.CATHEDRA_SECRET }}
           SITE_URL: ${{ steps.pages.outputs.base_url }}
         run: python cathedra.py
 
-      # 公開リポジトリは60日間更新が無いと定期実行が止まるため、毎月1日に空コミットして防ぐ
+      # 公開リポジトリは60日間更新が無いとワークフローが止まるため、毎月1日の朝の実行で空コミットして防ぐ
       - name: Keep schedule alive
-        if: github.event.schedule == '0 20 * * *'
+        if: inputs.notify
         run: |
           if [ "$(TZ=Asia/Tokyo date +%d)" = "01" ]; then
             git config user.name "github-actions[bot]"
