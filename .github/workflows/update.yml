@@ -29,9 +29,9 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url || steps.deployment_retry.outputs.page_url }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.13"
           cache: pip
@@ -40,14 +40,14 @@ jobs:
 
       # 翻訳済みデータを実行間で引き継ぐ（無い場合は全件を取り直す）
       - name: Restore database
-        uses: actions/cache/restore@v4
+        uses: actions/cache/restore@v6
         with:
           path: data/news.db
           key: newsdb-${{ github.run_id }}
           restore-keys: newsdb-
 
       - id: pages
-        uses: actions/configure-pages@v5
+        uses: actions/configure-pages@v6
 
       - name: Collect and build
         env:
@@ -56,26 +56,26 @@ jobs:
 
       - name: Save database
         if: always()
-        uses: actions/cache/save@v4
+        uses: actions/cache/save@v6
         with:
           path: data/news.db
           key: newsdb-${{ github.run_id }}
 
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/upload-pages-artifact@v5
         with:
           path: site
 
       # アップロードの直後は、GitHub がファイルをまだ見つけられずに失敗することがある。少し待って 1 回だけやり直す
       - id: deployment
         continue-on-error: true
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5
 
       - if: steps.deployment.outcome == 'failure'
         run: sleep 60
 
       - id: deployment_retry
         if: steps.deployment.outcome == 'failure'
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5
 
       # 重要ニュースの上位3件を CATHEDRA（ハブ）へ送る。LINE へは CATHEDRA がまとめて送る
       - name: Notify CATHEDRA
